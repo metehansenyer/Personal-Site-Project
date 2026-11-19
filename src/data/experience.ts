@@ -1,5 +1,5 @@
 /**
- * Work experience shown on the redesigned home page (prototype: /lab/hero).
+ * Work experience shown on the home page (`/` and `/en`).
  * Entries are ordered as they should appear. Entries without a summary are listed compactly
  * (title and dates only).
  */

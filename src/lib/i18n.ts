@@ -1,6 +1,9 @@
-/** Languages of the redesigned home page (prototype: /lab/hero and /en/lab/hero). */
+/** Languages of the site. Turkish is served at `/`, English at `/en`. */
 export const locales = ['tr', 'en'] as const
 export type Locale = (typeof locales)[number]
+
+/** Path of the home page in each language. */
+export const localePath: Record<Locale, string> = { tr: '/', en: '/en' }
 
 /** A value written once per language. */
 export type Localized<T = string> = Record<Locale, T>

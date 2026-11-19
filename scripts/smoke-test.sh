@@ -16,7 +16,7 @@ fail() {
 }
 pass() { echo "ok:   $*"; }
 
-# Redirects are never followed: a 301/302 anywhere is a failure.
+# Redirects are never followed; only the old-page redirects below may answer 301.
 # request <path> sets STATUS, HEADERS (lower-cased header block) and BODY.
 request() {
   local path="$1" tmp
@@ -60,12 +60,25 @@ done
 pass "/ -> 200 text/html with security headers"
 HOME_HTML="$BODY"
 
-for p in /about /portfolio /contact; do
-  request "$p"
-  expect_status "$p (no redirect expected)" 200
-  expect_header "$p" content-type "text/html"
-done
-pass "/about, /portfolio, /contact -> 200 without redirect"
+request /en
+expect_status "/en (no redirect expected)" 200
+expect_header /en content-type "text/html"
+[[ "$BODY" == *'lang="en"'* ]] || fail "/en: page is not the English home page"
+pass "/en -> 200 English home page without redirect"
+
+# Old pages of the multi-page site: permanent redirect to the matching home page section.
+expect_redirect() { # path location
+  request "$1"
+  expect_status "$1" 301
+  [[ "$(header_value location)" == "$2" ]] ||
+    fail "$1: expected Location $2, got '$(header_value location)'"
+}
+expect_redirect /about "/#about"
+expect_redirect /about/ "/#about"
+expect_redirect /contact "/#contact"
+expect_redirect /portfolio "/#work"
+expect_redirect /portfolio/polyval "/#work"
+pass "/about, /contact, /portfolio[/...] -> 301 to the home page sections"
 
 request /does-not-exist
 expect_status /does-not-exist 404

@@ -1,5 +1,5 @@
 /**
- * Copy of the redesigned home page (prototype: /lab/hero and /en/lab/hero), per language.
+ * Copy of the home page (`/` and `/en`), per language.
  * Experience lives in `experience.ts`; this file holds everything else below the hero.
  */
 import type { Locale, Localized } from '@/lib/i18n'
@@ -64,7 +64,6 @@ export const selectedWorks: SelectedWork[] = [
 interface HomeCopy {
   /** `<html lang>` of the page. */
   lang: string
-  title: string
   description: string
   hero: {
     /** Lines of the wordmark, drawn by the scene and used as the page heading. */
@@ -95,7 +94,6 @@ interface HomeCopy {
     top: string
     /** Link to the same page in the other language. */
     switchLabel: string
-    switchHref: string
     switchLang: Locale
   }
 }
@@ -103,7 +101,6 @@ interface HomeCopy {
 export const homeCopy: Record<Locale, HomeCopy> = {
   tr: {
     lang: 'tr',
-    title: 'Lab: Hero',
     description:
       'Metehan Şenyer. Kocaeli Üniversitesi Yazılım Mühendisliği Bölümü öğrencisiyim. Web üzerinde ön yüz ve arka yüz geliştiriyorum. Seçili işlerim burada.',
     hero: {
@@ -142,13 +139,11 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     footer: {
       top: 'Başa dön',
       switchLabel: 'English',
-      switchHref: '/en/lab/hero',
       switchLang: 'en',
     },
   },
   en: {
     lang: 'en',
-    title: 'Lab: Hero',
     description:
       'Metehan Şenyer. I study Software Engineering at Kocaeli University and build web software, front and back end. Experience and selected work.',
     hero: {
@@ -187,7 +182,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     footer: {
       top: 'Back to top',
       switchLabel: 'Türkçe',
-      switchHref: '/lab/hero',
       switchLang: 'tr',
     },
   },

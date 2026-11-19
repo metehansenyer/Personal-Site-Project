@@ -1,19 +1,53 @@
 ---
-/**
- * 404 (Not Found) page. Content comes from notFoundContent.
- */
+/** 404 (Not Found) page in the home page's style. Content comes from notFoundContent. */
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import notFoundContent from '@/data/notFoundContent'
 import { documentTitle } from '@/lib/site'
 ---
 
-<BaseLayout title={documentTitle(notFoundContent.title)} pageTitle={notFoundContent.title} noindex>
-  <main class="mx-auto w-full px-4 py-8">
-    <div class="flex min-h-[60vh] flex-col items-center justify-center space-y-6">
-      <h1 class="text-4xl font-bold text-(--text-color) md:text-6xl">{notFoundContent.title}</h1>
-      <p class="text-center text-xl text-(--text-color) opacity-70 md:text-2xl">
-        {notFoundContent.description}
-      </p>
-    </div>
+<BaseLayout title={documentTitle(notFoundContent.title)} noindex>
+  <main class="not-found">
+    <h1>{notFoundContent.title}</h1>
+    <p>{notFoundContent.description}</p>
+    <a href="/">{notFoundContent.home} <span aria-hidden="true">↗</span></a>
   </main>
 </BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    min-height: 100svh;
+    place-content: center;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(6rem, 28vw, 14rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  p {
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    color: var(--muted);
+  }
+
+  a {
+    margin-top: 1rem;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.3em;
+    transition: color 0.2s ease;
+  }
+
+  a:hover {
+    color: var(--accent);
+    text-decoration-color: currentcolor;
+  }
+</style>
