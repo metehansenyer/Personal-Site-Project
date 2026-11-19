@@ -1,5 +1,5 @@
 ---
-/** About: name and role line, a short text, and a few facts. */
+/** About: name and role line, a short text and a few facts, then the three core areas. */
 import { homeCopy } from '@/data/home'
 import { SITE_NAME } from '@/lib/site'
 import type { Locale } from '@/lib/i18n'
@@ -37,6 +37,18 @@ const copy = homeCopy[locale].about
       </dl>
     </div>
   </div>
+
+  <ul class="focus">
+    {
+      copy.focus.map((area, index) => (
+        <li data-reveal style={`--reveal-index: ${index}`}>
+          <h3>{area.title}</h3>
+          {area.scope && <p class="scope">{area.scope}</p>}
+          {area.tools && area.tools.length > 0 && <p class="tools">{area.tools.join(' · ')}</p>}
+        </li>
+      ))
+    }
+  </ul>
 </section>
 
 <style>
@@ -98,11 +110,69 @@ const copy = homeCopy[locale].about
   dd {
     margin-top: 0.35rem;
     font-size: 0.9375rem;
+    text-wrap: balance;
+  }
+
+  /* Core areas: a full-width row of three under the text. */
+  .focus {
+    display: grid;
+    gap: 0 3rem;
+    margin-top: 5rem;
+  }
+
+  .focus li {
+    position: relative;
+    padding: 1.75rem 0 2.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* An accent segment that draws itself along the top rule as the column comes in. */
+  .focus li::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 3rem;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: left;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
+  }
+
+  :global(.lab.can-reveal) .focus li:not(:global(.is-in))::before {
+    transform: scaleX(0);
+  }
+
+  .focus h3 {
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .scope {
+    max-width: 30ch;
+    margin-top: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .tools {
+    margin-top: 0.9rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
   }
 
   @media (min-width: 40rem) {
     dl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .focus {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

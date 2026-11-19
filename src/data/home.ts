@@ -81,6 +81,8 @@ interface HomeCopy {
     role: string
     /** Paragraphs. */
     body: string[]
+    /** Core areas, shown as their own block under the text. */
+    focus: { title: string; scope?: string; tools?: string[] }[]
     facts: { label: string; value: string }[]
   }
   contact: {
@@ -120,13 +122,14 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         "2023'ten beri Kocaeli Üniversitesi Yazılım Mühendisliği Bölümünde okuyorum, Ekim 2026'dan bu yana da bütünleşik yüksek lisans programındayım. Ağırlıklı olarak web üzerinde çalışıyor, hem ön yüz hem arka yüz geliştiriyorum.",
         'Kenarda duracak denemeler yerine insanların gerçekten açıp kullandığı işler çıkarmayı seviyorum. Sade kalmak, gereksiz karmaşıklık eklememek ve başladığım işi yarım bırakmamak benim için işin yarısı.',
       ],
+      focus: [
+        { title: 'UI/UX Tasarımı', scope: 'Arayüz, kullanıcı deneyimi ve tasarım sistemleri' },
+        { title: 'DevOps', scope: 'CI/CD hatları, otomatik test ve yayına alma' },
+        { title: 'Altyapı', scope: 'Sunucu kurulumu, self-hosting ve izleme' },
+      ],
       facts: [
         { label: 'Lisans', value: 'KOÜ Yazılım Mühendisliği, 2023 - Şimdi' },
         { label: 'Yüksek lisans', value: 'KOÜ, Bütünleşik Program, 2026 - Şimdi' },
-        {
-          label: 'Alan',
-          value: 'Web uygulamaları ve siteler: tasarım, ön yüz ve arka yüz geliştirme',
-        },
         { label: 'Konum', value: 'Kocaeli' },
       ],
     },
@@ -164,10 +167,14 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         "I've been studying Software Engineering at Kocaeli University since 2023, and joined the integrated master's program in October 2026. Most of my time goes into the web, across both front end and back end.",
         "I'd rather build things people actually open and use than demos that sit on a shelf. To me, half the job is keeping things simple, skipping needless complexity, and finishing what I start.",
       ],
+      focus: [
+        { title: 'UI/UX Design', scope: 'Interfaces, user experience and design systems' },
+        { title: 'DevOps', scope: 'CI/CD pipelines, automated testing and deployment' },
+        { title: 'Infrastructure', scope: 'Server setup, self-hosting and monitoring' },
+      ],
       facts: [
         { label: "Bachelor's", value: 'Software Engineering, KOU, 2023 - Now' },
         { label: "Master's", value: 'KOU, Integrated Program, 2026 - Now' },
-        { label: 'Work', value: 'Web apps and websites: design, front end, and back end' },
         { label: 'Based in', value: 'Kocaeli, Türkiye' },
       ],
     },
