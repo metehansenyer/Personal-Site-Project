@@ -15,7 +15,8 @@
  * The page works without this module: it only enhances the static markup.
  */
 
-const LINES = ['BUYRUN', 'BENİM']
+/** Wordmark lines when the heading carries no `data-hero-lines` (one line per `|`). */
+const DEFAULT_LINES = ['BUYRUN', 'BENİM']
 const FONT_FAMILY = '"Bricolage Grotesque Variable", "Inter Variable", system-ui, sans-serif'
 const FONT_WEIGHT = 800
 const FOV = (30 * Math.PI) / 180
@@ -792,12 +793,15 @@ export async function bootHero(root: HTMLElement): Promise<void> {
   const track = root.querySelector<HTMLElement>('[data-hero-track]')
   const stage = root.querySelector<HTMLElement>('[data-hero-stage]')
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')
+  const lines =
+    root.querySelector<HTMLElement>('[data-hero-lines]')?.dataset.heroLines?.split('|') ??
+    DEFAULT_LINES
   if (!track || !stage || !canvas) return
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
   if (!gl) return
 
   const coarse = matchMedia('(pointer: coarse)').matches
-  await document.fonts.load(`${FONT_WEIGHT} 100px ${FONT_FAMILY}`, LINES.join(''))
+  await document.fonts.load(`${FONT_WEIGHT} 100px ${FONT_FAMILY}`, lines.join(''))
   const cluster = buildCrystals()
 
   const backdropProgram = new Program(gl, FULLSCREEN_VERT, BACKDROP_FRAG)
@@ -934,7 +938,7 @@ export async function bootHero(root: HTMLElement): Promise<void> {
     const probe = 100
     ctx.font = `${FONT_WEIGHT} ${probe}px ${FONT_FAMILY}`
     if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.035 * probe}px`
-    const em = Math.max(...LINES.map((line) => ctx.measureText(line).width)) / probe
+    const em = Math.max(...lines.map((line) => ctx.measureText(line).width)) / probe
     const share = w / h < 0.8 ? 0.88 : 0.66
     const size = Math.min((share * w) / em, 0.27 * h)
     ctx.fillStyle = '#000'
@@ -946,7 +950,7 @@ export async function bootHero(root: HTMLElement): Promise<void> {
     const cap = ctx.measureText('B').actualBoundingBoxAscent
     const pitch = size * 0.92
     const first = h / 2 - pitch / 2 + cap / 2
-    LINES.forEach((line, index) => ctx.fillText(line, w / 2, first + index * pitch))
+    lines.forEach((line, index) => ctx.fillText(line, w / 2, first + index * pitch))
     textHalfHeight = ((pitch + cap) / 2) * ((2 * VIEW_HALF) / h)
     gl.bindTexture(gl.TEXTURE_2D, textTexture)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)

@@ -1,0 +1,238 @@
+---
+/**
+ * Experience: roles with a summary get a full row (dates, title, what I did, stack, links);
+ * the rest are listed compactly under "Also".
+ */
+import { experience } from '@/data/experience'
+import { homeCopy } from '@/data/home'
+import { formatPeriod, type Locale } from '@/lib/i18n'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const copy = homeCopy[locale].experience
+const main = experience.filter((entry) => entry.summary)
+const more = experience.filter((entry) => !entry.summary)
+---
+
+<section class="section" aria-labelledby="experience-title">
+  <h2 class="section-head" id="experience-title" data-reveal>
+    <span class="index">01</span>
+    {copy.title}
+    <span class="count">{String(experience.length).padStart(2, '0')}</span>
+  </h2>
+
+  <ol class="roles">
+    {
+      main.map((entry) => (
+        <li class="role" data-reveal>
+          <p class="period">
+            {entry.end === null && <span class="live" aria-hidden="true" />}
+            {formatPeriod(entry.start, entry.end, locale)}
+          </p>
+          <div class="body">
+            <h3>{entry.role[locale]}</h3>
+            <p class="org">{entry.organisation[locale]}</p>
+            <p class="summary">{entry.summary?.[locale]}</p>
+            {entry.technologies && <p class="stack">{entry.technologies.join(' · ')}</p>}
+            {entry.links && (
+              <p class="links">
+                {entry.links.map((link) => (
+                  <a href={link.url} target="_blank" rel="noopener noreferrer">
+                    {link.label}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </p>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  {
+    more.length > 0 && (
+      <div class="more" data-reveal>
+        <h3 class="more-title">{copy.more}</h3>
+        <ul>
+          {more.map((entry) => (
+            <li>
+              <span class="more-role">
+                {entry.role[locale]}
+                <span class="org">{entry.organisation[locale]}</span>
+              </span>
+              <span class="period">{formatPeriod(entry.start, entry.end, locale)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .section {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 8rem 1.25rem 4rem;
+  }
+
+  .role {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding: 2.25rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .period {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .live {
+    position: relative;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .live::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: live 2.4s ease-out infinite;
+  }
+
+  @keyframes live {
+    from {
+      opacity: 0.7;
+      scale: 1;
+    }
+
+    to {
+      opacity: 0;
+      scale: 3.2;
+    }
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .org {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  .summary {
+    max-width: 60ch;
+    margin-top: 1.1rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .stack {
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .links a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.3em;
+    transition: color 0.2s ease;
+  }
+
+  .links a span {
+    display: inline-block;
+    margin-left: 0.2em;
+    transition: translate 0.2s ease;
+  }
+
+  .links a:hover {
+    color: var(--accent);
+    text-decoration-color: currentcolor;
+  }
+
+  .links a:hover span {
+    translate: 0.15em -0.15em;
+  }
+
+  .more {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding-top: 2.25rem;
+  }
+
+  .more-title {
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .more li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .more li:first-child {
+    padding-top: 0;
+  }
+
+  .more-role .org {
+    display: inline;
+    margin: 0 0 0 0.6rem;
+  }
+
+  @media (min-width: 48rem) {
+    .section {
+      padding-inline: 1.5rem;
+    }
+
+    .role,
+    .more {
+      grid-template-columns: 13rem 1fr;
+    }
+
+    .period {
+      align-self: start;
+      padding-top: 0.55rem;
+    }
+
+    .more li .period {
+      padding-top: 0;
+    }
+  }
+</style>
