@@ -23,8 +23,8 @@ export const experience: ExperienceEntry[] = [
     organisation: { tr: 'Freelance', en: 'Freelance' },
     role: { tr: 'Web Geliştirici', en: 'Web Developer' },
     summary: {
-      tr: 'Kocaeli Üniversitesi Siyaset Felsefesi Kulübünün tanıtım sitesini ve tartışma forumunu tasarlayıp geliştirdim.',
-      en: "Designed and built the main website and discussion forum for Kocaeli University's Political Philosophy Club.",
+      tr: 'Serbest olarak web projeleri tasarlayıp geliştiriyorum.',
+      en: 'I design and build web projects as a freelancer.',
     },
     technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'MongoDB', 'Supabase'],
     links: [

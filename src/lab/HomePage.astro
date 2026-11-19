@@ -3,7 +3,7 @@
  * Redesigned home page prototype, one per language (/lab/hero, /en/lab/hero).
  *
  * Standalone experiment, not linked from the site and not indexed. The markup is complete on
- * its own (hero, experience, selected work, about, contact); `src/lab/heroScene.ts` enhances
+ * its own (hero, about, selected work, experience, contact); `src/lab/heroScene.ts` enhances
  * the hero after load with the WebGL crystals in front of the wordmark, hold-to-shatter and
  * the scroll transitions.
  */
@@ -69,9 +69,9 @@ const alternate = homeCopy[copy.footer.switchLang]
       </div>
     </section>
 
-    <Experience locale={locale} />
-    <Works locale={locale} />
     <About locale={locale} />
+    <Works locale={locale} />
+    <Experience locale={locale} />
     <Contact locale={locale} />
   </main>
 </BaseLayout>

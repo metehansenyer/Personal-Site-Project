@@ -38,9 +38,9 @@ export const selectedWorks: SelectedWork[] = [
     url: 'https://fbeseminersunum.kocaeli.edu.tr',
   },
   {
-    title: { tr: 'Siyaset Felsefesi Kulübü', en: 'Political Philosophy Club' },
-    client: { tr: 'Freelance', en: 'Freelance' },
-    role: { tr: 'Tasarım ve geliştirme', en: 'Design and development' },
+    title: { tr: 'Kulüp Tanıtım Sitesi', en: 'Club Website' },
+    client: { tr: 'KOÜ Siyaset Felsefesi Kulübü', en: 'KOU Political Philosophy Club' },
+    role: { tr: 'Freelance: tasarım ve geliştirme', en: 'Freelance: design and development' },
     description: {
       tr: 'KOÜ Siyaset Felsefesi Kulübünün tanıtım sitesi. Kulüp yönetimi site içeriğini kendi panelinden düzenliyor.',
       en: "Website for Kocaeli University's Political Philosophy Club. The club's board updates site content through its own admin panel.",
@@ -50,8 +50,8 @@ export const selectedWorks: SelectedWork[] = [
   },
   {
     title: { tr: 'Kulüp Forumu', en: 'Club Forum' },
-    client: { tr: 'Freelance', en: 'Freelance' },
-    role: { tr: 'Tasarım ve geliştirme', en: 'Design and development' },
+    client: { tr: 'KOÜ Siyaset Felsefesi Kulübü', en: 'KOU Political Philosophy Club' },
+    role: { tr: 'Freelance: tasarım ve geliştirme', en: 'Freelance: design and development' },
     description: {
       tr: 'Kulüp üyeleri için tartışma ve kaynak paylaşım forumu. Tanıtım sitesiyle aynı görsel dili kullanıyor, KVKK ve 5651 sayılı Kanun gözetilerek kuruldu.',
       en: "A discussion and resource-sharing forum for club members, matching the main site's visual language. Built with Turkish data protection (KVKK) and internet law (Law 5651) in mind.",
