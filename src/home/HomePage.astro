@@ -3,8 +3,14 @@
  * The home page, rendered once per language (`/` in Turkish, `/en` in English).
  *
  * The markup is complete on its own (hero, about, selected work, experience, contact);
- * `src/home/heroScene.ts` enhances the hero after load with the WebGL crystals in front of the
- * wordmark, hold-to-shatter and the scroll transitions.
+ * `src/home/heroScene.ts` enhances the hero with the WebGL crystals in front of the wordmark,
+ * hold-to-shatter and the scroll transitions.
+ *
+ * First paint: an inline script marks the page `is-pending` before the hero is painted when the
+ * scene is expected to run, so the hero is laid out as the scene's first frame from the start
+ * (tall track, quote hidden, wordmark at the size the scene draws it). The scene then only fades
+ * its canvas in (`is-live`). If it does not start, `is-pending` is removed and the plain layout
+ * below is used, as without JavaScript.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import Experience from '@/home/sections/Experience.astro'
@@ -14,6 +20,9 @@ import Contact from '@/home/sections/Contact.astro'
 import { homeCopy } from '@/data/home'
 import { SITE_URL } from '@/lib/site'
 import { localePath, locales, type Locale } from '@/lib/i18n'
+// Preloaded so the wordmark is set in Bricolage from the first paint (same files global.css uses).
+import bricolageLatin from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url'
+import bricolageLatinExt from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-opsz-normal.woff2?url'
 
 interface Props {
   locale: Locale
@@ -22,6 +31,10 @@ interface Props {
 const { locale } = Astro.props
 const copy = homeCopy[locale]
 const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
+// Characters outside Basic Latin (İ in BENİM) come from the latin-ext subset.
+const fonts = /[^\u0000-\u00ff]/.test(copy.hero.wordmark.join(''))
+  ? [bricolageLatin, bricolageLatinExt]
+  : [bricolageLatin]
 ---
 
 <BaseLayout description={copy.description} lang={locale} jsonLd>
@@ -32,12 +45,30 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
       ))
     }
     <link rel="alternate" hreflang="x-default" href={absolute(localePath.tr)} />
+    {
+      fonts.map((href) => (
+        <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+      ))
+    }
   </Fragment>
   <main class="home" id="top" data-hero>
+    <script is:inline>
+      // Before the hero is painted: lay it out as the scene's first frame when the scene will run.
+      if (
+        !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        'WebGL2RenderingContext' in window
+      ) {
+        document.currentScript.parentElement.classList.add('is-pending')
+      }
+    </script>
     <section class="track" data-hero-track aria-label={copy.hero.label}>
       <div class="stage" data-hero-stage>
         <canvas aria-hidden="true"></canvas>
-        <h1 class="wordmark" data-hero-lines={copy.hero.wordmark.join('|')}>
+        <h1
+          class="wordmark"
+          data-hero-lines={copy.hero.wordmark.join('|')}
+          style={`--wordmark-width: ${copy.hero.wordmarkWidth}`}
+        >
           {
             copy.hero.wordmark.map((line, index) => (
               <>
@@ -60,7 +91,14 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
             >{copy.hero.shatter}</span
           >
         </button>
-        <span class="scroll-cue" aria-hidden="true"><span></span></span>
+        <span class="scroll-cue" aria-hidden="true">
+          <svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M3 3l9 9 9-9" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M3 3l9 9 9-9" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </span>
       </div>
     </section>
 
@@ -75,13 +113,21 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
   const root = document.querySelector<HTMLElement>('[data-hero]')
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
   if (root && !reducedMotion) {
-    const start = (): void => {
-      import('@/home/heroScene')
-        .then((scene) => scene.bootHero(root))
-        .catch((error: unknown) => console.warn('[hero] scene disabled:', error))
-    }
-    if (document.readyState === 'complete') start()
-    else window.addEventListener('load', start, { once: true })
+    // Start right away (module scripts run once the document is parsed); the scene itself waits
+    // for the wordmark font. Falling back drops `is-pending`, restoring the plain hero layout.
+    const fallBack = (): void => root.classList.remove('is-pending')
+    import('@/home/heroScene')
+      .then((scene) => scene.bootHero(root))
+      .then(() => {
+        if (root.classList.contains('is-live')) root.classList.remove('is-pending')
+        else fallBack()
+      })
+      .catch((error: unknown) => {
+        fallBack()
+        console.warn('[hero] scene disabled:', error)
+      })
+  } else {
+    root?.classList.remove('is-pending')
   }
 
   // Sections below the hero rise in as they enter the view. Without the observer (or with
@@ -150,10 +196,17 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
     transition: opacity 0.35s ease;
   }
 
+  /* Same size rule as heroScene.ts: the widest line takes 66% of the width (88% on upright
+     phones), capped at 27% of the height. The track has no padding, so its width is the
+     canvas width. */
+  .track {
+    container-type: inline-size;
+  }
+
   .wordmark {
     grid-area: 1 / 1;
     font-family: var(--display);
-    font-size: min(19vw, 27svh);
+    font-size: min(calc(66cqw / var(--wordmark-width)), 27svh);
     font-weight: 800;
     line-height: 0.92;
     letter-spacing: -0.035em;
@@ -161,10 +214,9 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
     transition: opacity 0.35s ease;
   }
 
-  /* Upright phones: the type takes most of the width (matches heroScene.ts). */
   @media (max-aspect-ratio: 4 / 5) {
     .wordmark {
-      font-size: min(25vw, 27svh);
+      font-size: min(calc(88cqw / var(--wordmark-width)), 27svh);
     }
   }
 
@@ -185,20 +237,31 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
     display: none;
   }
 
-  /* ---- Enhanced state: set by heroScene.ts once the scene is running ---- */
+  /* ---- Enhanced state ----
+     `is-pending` (scene expected, not running yet) already uses the scene's layout;
+     `is-live` (set by heroScene.ts) additionally swaps the HTML wordmark for the canvas. */
 
-  .home.is-live .track {
+  .home:is(.is-pending, .is-live) .track {
     height: 320svh;
   }
 
   /* The stage is as tall as the viewport with the browser bars hidden, so nothing is cut off
      when they collapse while scrolling and the canvas never has to resize. */
-  .home.is-live .stage {
+  .home:is(.is-pending, .is-live) .stage {
     position: sticky;
     top: 0;
     height: 100vh;
     height: 100lvh;
-    cursor: crosshair;
+  }
+
+  .home:is(.is-pending, .is-live) .wordmark {
+    font-size: min(calc(66cqw / var(--wordmark-width)), 27lvh);
+  }
+
+  @media (max-aspect-ratio: 4 / 5) {
+    .home:is(.is-pending, .is-live) .wordmark {
+      font-size: min(calc(88cqw / var(--wordmark-width)), 27lvh);
+    }
   }
 
   .home.is-live canvas {
@@ -229,15 +292,15 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
     text-transform: uppercase;
   }
 
-  .home.is-live .inside blockquote {
+  .home:is(.is-pending, .is-live) .inside blockquote {
     font-style: italic;
   }
 
-  .home.is-live .inside figcaption {
+  .home:is(.is-pending, .is-live) .inside figcaption {
     font-size: clamp(0.875rem, 1.4vw, 1.0625rem);
   }
 
-  .home.is-live .inside {
+  .home:is(.is-pending, .is-live) .inside {
     align-self: center;
     max-width: 18ch;
     margin: 0;
@@ -254,7 +317,7 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
   }
 
   /* Visually hidden until focused, so keyboard users can still shatter the crystals. */
-  .home.is-live .hold {
+  .home:is(.is-pending, .is-live) .hold {
     position: absolute;
     bottom: calc(1.5rem + var(--bar-gap));
     left: 1.5rem;
@@ -271,47 +334,62 @@ const absolute = (path: string) => new URL(path, `${SITE_URL}/`).href
     clip-path: inset(50%);
   }
 
-  .home.is-live .hold:focus-visible {
+  .home:is(.is-pending, .is-live) .hold:focus-visible {
     clip-path: none;
     outline-color: var(--ink);
   }
 
-  /* Scroll cue: a thin track with a light that drips down it, fading as soon as you scroll. */
-  .home.is-live .scroll-cue {
+  /* Scroll cue: two stacked chevrons that light up one after the other, moving down, and a
+     gentle bob of the whole cue; it fades out as soon as you scroll. */
+  .home:is(.is-pending, .is-live) .scroll-cue {
     position: absolute;
-    bottom: calc(1.75rem + var(--bar-gap));
+    bottom: calc(1.5rem + var(--bar-gap));
     left: 50%;
-    display: block;
-    width: 1px;
-    height: 2.75rem;
-    overflow: hidden;
-    background: var(--line);
+    display: grid;
+    justify-items: center;
+    width: 2rem;
+    color: var(--ink);
     opacity: calc(1 - var(--hero-scroll) * 8);
     translate: -50% 0;
     pointer-events: none;
+    animation: scroll-cue-bob 2.4s ease-in-out infinite;
   }
 
-  .scroll-cue span {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(transparent, var(--ink) 70%, transparent);
-    animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  .scroll-cue svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: -0.55rem;
+    animation: scroll-cue-chevron 2.4s ease-in-out infinite;
   }
 
-  @keyframes scroll-cue {
-    0% {
-      translate: 0 -100%;
-      opacity: 0;
-    }
+  .scroll-cue svg:first-child {
+    margin-top: 0;
+  }
 
-    30% {
-      opacity: 1;
-    }
+  .scroll-cue svg + svg {
+    animation-delay: 0.3s;
+  }
 
-    80%,
+  @keyframes scroll-cue-bob {
+    0%,
     100% {
-      translate: 0 100%;
-      opacity: 0;
+      translate: -50% 0;
+    }
+
+    50% {
+      translate: -50% 0.45rem;
+    }
+  }
+
+  @keyframes scroll-cue-chevron {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+
+    40% {
+      opacity: 0.9;
     }
   }
 

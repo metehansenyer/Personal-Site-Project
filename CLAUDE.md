@@ -42,7 +42,7 @@ Static site: `output: 'static'`, pure Astro components, **no UI framework**. The
 
 ### Layout (`src/layouts/BaseLayout.astro`)
 
-Document shell only: `<head>` SEO (title, description, canonical, Open Graph, Twitter, JSON-LD), global CSS and the production-only Umami script; the body is just the slot. Props (all optional): `title` (default `SITE_NAME`), `description`, `ogType`, `ogImage` (absolute URL; default `src/assets/img/home_page.png` via `getImage`, PNG 1200 wide) with `ogImageWidth` / `ogImageHeight`, `noindex` (robots noindex, no canonical / `og:url`; used by 404), `jsonLd` (Person JSON-LD; job title and university follow `lang`), `lang` (`'tr' | 'en'`, default `'tr'`; sets `<html lang>` and `og:locale`). Canonical / `og:url` have no trailing slash.
+Document shell only: `<head>` SEO (title, description, canonical, Open Graph, Twitter, JSON-LD), global CSS and the production-only Umami script (`async`, not `defer`: deferred scripts run in order, so a slow analytics host would hold back the hero scene); the body is just the slot. Props (all optional): `title` (default `SITE_NAME`), `description`, `ogType`, `ogImage` (absolute URL; default `src/assets/img/home_page.png` via `getImage`, PNG 1200 wide) with `ogImageWidth` / `ogImageHeight`, `noindex` (robots noindex, no canonical / `og:url`; used by 404), `jsonLd` (Person JSON-LD; job title and university follow `lang`), `lang` (`'tr' | 'en'`, default `'tr'`; sets `<html lang>` and `og:locale`). Canonical / `og:url` have no trailing slash.
 
 ### Data (`src/data/`, `src/lib/`)
 

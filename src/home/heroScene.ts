@@ -26,6 +26,15 @@ const INK: [number, number, number] = [0.925, 0.92, 0.9]
 const VIEW_HALF = 1.45
 /** Depth of the star field in world units; stars wrap around inside it while travelling. */
 const STAR_DEPTH = 42
+/** Upper bound on drawn pixels (width x height of the canvas in device pixels). */
+const MAX_PIXELS = 3_000_000
+/** How far the star field travels over the whole scroll, in world units. */
+const WARP_DEPTH = 130
+/** How quickly star travel catches up with the scroll position (per second). */
+const WARP_EASE = 7
+/** Streak length per unit of star speed (world units per second), and its cap. */
+const TRAIL_PER_SPEED = 0.05
+const MAX_TRAIL = 5
 
 /* ------------------------------------------------------------------ matrix */
 
@@ -984,6 +993,14 @@ export async function bootHero(root: HTMLElement): Promise<void> {
   let pixelRatio = 1
   let last = performance.now()
   let raf = 0
+  /**
+   * Star travel follows the scroll position through a spring rather than directly: a wheel
+   * notch moves the page ~100px at once, which would make the stars jump. `NaN` until the
+   * first frame, which starts it where the page already is.
+   */
+  let warp = Number.NaN
+  /** Streak length, from how fast the stars are moving. */
+  let trail = 0
 
   const toggle = (fromPointer: boolean): void => {
     origin.x = fromPointer ? press.x : 0
@@ -998,7 +1015,14 @@ export async function bootHero(root: HTMLElement): Promise<void> {
   }
 
   const resize = (): void => {
-    pixelRatio = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2)
+    // Pixel budget: large high-density screens (a 2x desktop is 5-8 million pixels) would
+    // draw every pass at full size and drop to 20-35 fps; capping the total keeps them at
+    // 60. Never below 1x, so the type stays crisp.
+    const cssPixels = Math.max(1, stage.clientWidth * stage.clientHeight)
+    pixelRatio = Math.max(
+      1,
+      Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2, Math.sqrt(MAX_PIXELS / cssPixels)),
+    )
     width = Math.max(2, Math.round(stage.clientWidth * pixelRatio))
     height = Math.max(2, Math.round(stage.clientHeight * pixelRatio))
     canvas.width = width
@@ -1116,8 +1140,13 @@ export async function bootHero(root: HTMLElement): Promise<void> {
     const fade = 1 - smooth(0.8, 0.95, scroll)
     const middle = PLACEMENTS[0]!
     const flare = Math.exp(-(((camZ - middle.z - 0.12) / 0.3) ** 2)) * fade * (1 - space)
-    const warp = space * travel * travel * 130
-    const trail = space * Math.sin(Math.PI * travel) * 4
+    // Stars: the field travels with the scroll position, eased so that stepped scrolling
+    // (mouse wheels, keyboard) still streams smoothly; streaks grow with the speed.
+    const warpTarget = space * travel * travel * WARP_DEPTH
+    const previousWarp = Number.isNaN(warp) ? warpTarget : warp
+    warp = previousWarp + (warpTarget - previousWarp) * (1 - Math.exp(-dt * WARP_EASE))
+    const speed = dt > 0 ? Math.abs(warp - previousWarp) / dt : 0
+    trail += (Math.min(MAX_TRAIL, speed * TRAIL_PER_SPEED) - trail) * (1 - Math.exp(-dt * 10))
     const ptrX = pointer.x * aspect
     const ptrY = pointer.y
 

@@ -102,10 +102,13 @@ const jsonLd = JSON.stringify({
   <body>
     <slot />
     {
+      /* async, not defer: deferred scripts run in order, so a slow analytics host would hold
+        back the page's own module scripts (the hero scene). The tracker waits for the document
+        itself. */
       import.meta.env.PROD && (
         <script
           is:inline
-          defer
+          async
           src="https://umami.metehansenyer.dev/script.js"
           data-website-id="41d22223-daff-461c-bec6-d56ddd7208f6"
         />

@@ -68,6 +68,12 @@ interface HomeCopy {
   hero: {
     /** Lines of the wordmark, drawn by the scene and used as the page heading. */
     wordmark: string[]
+    /**
+     * Width of the widest wordmark line in em (Bricolage 800, letter-spacing -0.035em), as
+     * heroScene.ts measures it. Lets the HTML wordmark match the canvas size before the scene
+     * runs; re-measure with canvas `measureText` when the lines change.
+     */
+    wordmarkWidth: number
     label: string
     quote: string
     shatter: string
@@ -105,6 +111,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       'Metehan Şenyer. Kocaeli Üniversitesi Yazılım Mühendisliği Bölümü öğrencisiyim. Web üzerinde ön yüz ve arka yüz geliştiriyorum. Seçili işlerim burada.',
     hero: {
       wordmark: ['BUYRUN', 'BENİM'],
+      wordmarkWidth: 3.545,
       label: 'Giriş',
       quote: 'Yeryüzünden yıldızlara kolay bir yol yoktur.',
       shatter: 'Kristalleri kır',
@@ -148,6 +155,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       'Metehan Şenyer. I study Software Engineering at Kocaeli University and build web software, front and back end. Experience and selected work.',
     hero: {
       wordmark: ['HERE', 'I AM'],
+      wordmarkWidth: 2.192,
       label: 'Intro',
       quote: 'There is no easy way from the earth to the stars.',
       shatter: 'Shatter the crystals',
