@@ -24,7 +24,13 @@ const links = socialLinks.filter((link) => link.name !== 'Instagram')
 
   <div class="closing">
     <p class="lead" data-reveal>{copy.contact.lead}</p>
-    <a class="email" href={`mailto:${CONTACT_EMAIL}`} data-reveal style="--reveal-index: 1">
+    <a
+      class="email"
+      href={`mailto:${CONTACT_EMAIL}`}
+      data-email={CONTACT_EMAIL}
+      data-reveal
+      style="--reveal-index: 1"
+    >
       <span>{user}</span><span class="at">@</span><span>{domain}</span>
     </a>
     <div class="actions" data-reveal style="--reveal-index: 2">
@@ -67,26 +73,87 @@ const links = socialLinks.filter((link) => link.name !== 'Instagram')
 </section>
 
 <script>
-  // Shown only where the clipboard API exists; the mailto link works everywhere.
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-    if (!navigator.clipboard) continue
-    const label = button.querySelector<HTMLElement>('[data-copy-label]')
-    const idle = label?.textContent ?? ''
-    let timer: number | undefined
+  // Copying needs the clipboard API; the mailto link works everywhere without it.
+  // Two ways to copy: the button, and on touch screens a long press on the address itself
+  // (a tap still opens the mail app).
+  const HOLD_MS = 500
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]')
+  const label = button?.querySelector<HTMLElement>('[data-copy-label]')
+  const idle = label?.textContent ?? ''
+  const email = document.querySelector<HTMLAnchorElement>('[data-email]')
+  let reset: number | undefined
+
+  const showCopied = (): void => {
+    if (button && label) {
+      label.textContent = button.dataset.copied ?? idle
+      button.classList.add('is-done')
+    }
+    email?.classList.add('is-copied')
+    window.clearTimeout(reset)
+    reset = window.setTimeout(() => {
+      if (label) label.textContent = idle
+      button?.classList.remove('is-done')
+      email?.classList.remove('is-copied')
+    }, 1800)
+  }
+
+  /** Resolves to whether the text reached the clipboard. */
+  const copyText = (text: string): Promise<boolean> =>
+    navigator.clipboard.writeText(text).then(
+      () => {
+        showCopied()
+        return true
+      },
+      () => false,
+    )
+
+  if (navigator.clipboard && button) {
     button.hidden = false
-    button.addEventListener('click', () => {
-      navigator.clipboard
-        .writeText(button.dataset.copy ?? '')
-        .then(() => {
-          if (label) label.textContent = button.dataset.copied ?? idle
-          button.classList.add('is-done')
-          window.clearTimeout(timer)
-          timer = window.setTimeout(() => {
-            if (label) label.textContent = idle
-            button.classList.remove('is-done')
-          }, 1800)
-        })
-        .catch(() => {})
+    button.addEventListener('click', () => void copyText(button.dataset.copy ?? ''))
+  }
+
+  if (navigator.clipboard && email) {
+    const address = email.dataset.email ?? ''
+    let timer = 0
+    let held = false
+    let copied = false
+    let touching = false
+    const start = { x: 0, y: 0 }
+    const cancel = (): void => {
+      window.clearTimeout(timer)
+      touching = false
+    }
+    email.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch') return
+      touching = true
+      held = false
+      copied = false
+      start.x = event.clientX
+      start.y = event.clientY
+      timer = window.setTimeout(() => {
+        held = true
+        navigator.vibrate?.(15)
+        void copyText(address).then((ok) => (copied = ok))
+      }, HOLD_MS)
+    })
+    // Moving the finger means scrolling, not holding.
+    email.addEventListener('pointermove', (event) => {
+      if (touching && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) cancel()
+    })
+    email.addEventListener('pointercancel', cancel)
+    email.addEventListener('pointerup', () => {
+      // Some browsers (Safari) only allow clipboard writes inside the gesture itself.
+      if (held && !copied) void copyText(address)
+      cancel()
+    })
+    // A long press must copy, not open the browser's link menu or the mail app.
+    email.addEventListener('contextmenu', (event) => {
+      if (touching || held) event.preventDefault()
+    })
+    email.addEventListener('click', (event) => {
+      if (!held) return
+      event.preventDefault()
+      held = false
     })
   }
 </script>
@@ -130,6 +197,14 @@ const links = socialLinks.filter((link) => link.name !== 'Instagram')
     white-space: nowrap;
     color: var(--ink);
     transition: color 0.35s ease;
+    /* Long press copies the address: no iOS link preview, no text selection. */
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    .email {
+      user-select: none;
+    }
   }
 
   .email .at {
@@ -151,17 +226,20 @@ const links = socialLinks.filter((link) => link.name !== 'Instagram')
   }
 
   .email:hover,
-  .email:focus-visible {
+  .email:focus-visible,
+  .email.is-copied {
     color: var(--accent);
   }
 
   .email:hover .at,
-  .email:focus-visible .at {
+  .email:focus-visible .at,
+  .email.is-copied .at {
     color: var(--accent);
   }
 
   .email:hover::after,
-  .email:focus-visible::after {
+  .email:focus-visible::after,
+  .email.is-copied::after {
     transform: scaleX(1);
   }
 
