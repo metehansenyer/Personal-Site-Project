@@ -56,7 +56,7 @@ Copy rules from the owner: never use en/em dashes (– —) in any text, only a 
 
 ### Styling
 
-Tailwind CSS v4 through `@tailwindcss/vite` (no `tailwind.config.*`), used for its preflight reset; the pages are styled with scoped `<style>` blocks, not utility classes. `src/styles/global.css` holds `@import 'tailwindcss'`, the self-hosted fonts (`@fontsource-variable/inter`, `@fontsource-variable/bricolage-grotesque`) and the tokens `--bg`, `--ink`, `--muted`, `--accent` (#d4ff3a), `--line`, `--font-inter`, `--display`, plus a reduced-motion rule. Prettier uses `prettier-plugin-tailwindcss`, which only works with `prettier-plugin-astro` **0.14.x** (pinned `~0.14.1`; Dependabot ignores `>= 1.0.0`). Do not bump it until the Tailwind plugin supports 1.x.
+Tailwind CSS v4 through `@tailwindcss/vite` (no `tailwind.config.*`), used for its preflight reset; the pages are styled with scoped `<style>` blocks, not utility classes. `src/styles/global.css` holds `@import 'tailwindcss'`, the self-hosted fonts (`@fontsource-variable/inter`, `@fontsource-variable/bricolage-grotesque`) and the tokens `--bg`, `--ink`, `--muted`, `--accent` (#8fd3ff, ice blue), `--line`, `--font-inter`, `--display`, plus a reduced-motion rule. Prettier uses `prettier-plugin-tailwindcss`, which only works with `prettier-plugin-astro` **0.14.x** (pinned `~0.14.1`; Dependabot ignores `>= 1.0.0`). Do not bump it until the Tailwind plugin supports 1.x.
 
 ### Tests
 
