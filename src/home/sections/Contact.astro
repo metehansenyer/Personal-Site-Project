@@ -12,8 +12,6 @@ interface Props {
 const { locale } = Astro.props
 const copy = homeCopy[locale]
 const [user, domain] = CONTACT_EMAIL.split('@')
-/** Instagram is left out of the closing on purpose. */
-const links = socialLinks.filter((link) => link.name !== 'Instagram')
 ---
 
 <section class="section" id="contact" aria-labelledby="contact-title">
@@ -45,7 +43,7 @@ const links = socialLinks.filter((link) => link.name !== 'Instagram')
       </button>
       <ul class="social">
         {
-          links.map((link) => (
+          socialLinks.map((link) => (
             <li>
               <a href={link.url} target="_blank" rel="noopener noreferrer">
                 {link.name}

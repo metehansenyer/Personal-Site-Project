@@ -8,6 +8,7 @@ BASE="${1:-http://127.0.0.1:3000}"
 BASE="${BASE%/}"
 
 # Text of the 404 page (src/data/notFoundContent.ts); update it here if that copy changes.
+# The same page is served for every missing URL, also under /en/.
 NOT_FOUND_TEXT="aradığın şey yok"
 
 fail() {
@@ -79,6 +80,11 @@ expect_redirect /contact "/#contact"
 expect_redirect /portfolio "/#work"
 expect_redirect /portfolio/polyval "/#work"
 pass "/about, /contact, /portfolio[/...] -> 301 to the home page sections"
+
+request /en/does-not-exist
+expect_status /en/does-not-exist 404
+[[ "$BODY" == *"$NOT_FOUND_TEXT"* ]] || fail "/en/does-not-exist: body lacks the 404 page text '$NOT_FOUND_TEXT'"
+pass "/en/does-not-exist -> 404 with the 404 page"
 
 request /does-not-exist
 expect_status /does-not-exist 404

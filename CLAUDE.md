@@ -13,10 +13,11 @@ pnpm lint         # ESLint check (lint:fix to auto-fix)
 pnpm format       # Prettier write (format:check is read-only)
 pnpm check        # typecheck + lint (incl. jsx-a11y) + format:check (what CI runs first)
 pnpm test         # Vitest, one run (test:watch for watch mode)
+pnpm check:links  # after a build: every internal link, #fragment and sitemap URL in dist/ resolves
 ```
 
 Package manager: **pnpm** (v12, see `packageManager` in `package.json`). Do not use npm or yarn. Node 22+.
-CI (`.github/workflows/ci.yml`) has two jobs: `verify` runs `pnpm check`, `pnpm test`, `pnpm build`; `docker` builds the image, starts it and runs `scripts/smoke-test.sh` against it. A newer run on the same ref cancels the older one for pull requests only. Locally: `docker build -t site . && docker run -d -p 3000:3000 --name site site && bash scripts/smoke-test.sh` (then `docker rm -f site`).
+CI (`.github/workflows/ci.yml`, also startable by hand) has two jobs: `verify` runs `pnpm check`, `pnpm test`, `pnpm build`, `pnpm check:links`; `docker` builds the image, starts it and runs `scripts/smoke-test.sh` against it. Only the newest commit is tested: a newer run for the same pull request or a newer push to main cancels the older one, and `cancel-stale-runs.yml` cancels runs left over for closed pull requests. Locally: `docker build -t site . && docker run -d -p 3000:3000 --name site site && bash scripts/smoke-test.sh` (then `docker rm -f site`).
 
 ## Astro 7 is newer than most training data
 
@@ -35,7 +36,7 @@ Static site: `output: 'static'`, pure Astro components, **no UI framework**. The
 
 ### Home page (`src/home/`)
 
-- `HomePage.astro` takes `locale` and renders, in order: the hero, then `sections/About.astro` (`#about`, name, role line, text, facts and the three core areas), `sections/Works.astro` (`#work`, selected work as a typographic index; the whole row links to the live site), `sections/Experience.astro` (`#experience`; entries without a summary are listed compactly under "Ayrıca"/"Also") and `sections/Contact.astro` (`#contact`, the e-mail address sized to the column with container units, a copy button, social links without Instagram, and the footer with the language switch). The section ids are the targets of the old-URL redirects; keep them stable. It also emits the `hreflang` alternates (`tr`, `en`, `x-default`) and the JSON-LD Person block.
+- `HomePage.astro` takes `locale` and renders, in order: the hero, then `sections/About.astro` (`#about`, name, role line, text, facts and the three core areas), `sections/Works.astro` (`#work`, selected work as a typographic index; the whole row links to the live site), `sections/Experience.astro` (`#experience`; entries without a summary are listed compactly under "Ayrıca"/"Also") and `sections/Contact.astro` (`#contact`, the e-mail address sized to the column with container units, a copy button and long-press copy on touch screens, social links, and the footer with the language switch). The section ids are the targets of the old-URL redirects; keep them stable. It also emits the `hreflang` alternates (`tr`, `en`, `x-default`) and the JSON-LD Person block.
 - The hero markup (`[data-hero]`, `[data-hero-track]`, `[data-hero-stage]`, the canvas, the `<h1 data-hero-lines="LINE|LINE">` wordmark, the Seneca quote, the hold button) is complete on its own. After `load`, unless `prefers-reduced-motion`, `HomePage` dynamically imports `heroScene.ts` and calls `bootHero(root)`. The scene draws the wordmark from `data-hero-lines` (so each language has its own: "BUYRUN BENİM" / "HERE I AM"), adds `is-live` to the root and drives `--hero-scroll`, `--hero-hold`, `--hero-enter` on it. Treat the scene as finished: change it only when asked.
 - Sections rise in with `[data-reveal]` (+ optional `--reveal-index` for a stagger); an IntersectionObserver in `HomePage` adds `is-in`. Nothing is hidden unless the script ran (`can-reveal` on the root), so the page works without JS. The shared `.section-head` style (accent index, title, count) lives in `HomePage`.
 - In a hidden browser pane (or any page that renders no frames) neither requestAnimationFrame nor IntersectionObserver fire, so the scene and the reveals look broken there; verify in a visible pane or on a device.
@@ -60,7 +61,7 @@ Tailwind CSS v4 through `@tailwindcss/vite` (no `tailwind.config.*`), used for i
 
 ### Tests
 
-Vitest (`vitest.config.mts` uses Astro's `getViteConfig`, so `.astro` files and the `@/` alias work). `lib/i18n.test.ts` (date formatting), `lib/endpoints.test.ts` (robots/sitemap), `layouts/BaseLayout.test.ts` (SEO, JSON-LD, `lang`, scripts; `vi.stubEnv('PROD', true)` switches on the Umami script) and `home/HomePage.test.ts` (section order and anchors, hreflang, language switch) render with the Container API:
+Vitest (`vitest.config.mts` uses Astro's `getViteConfig`, so `.astro` files and the `@/` alias work). `lib/i18n.test.ts` (date formatting), `lib/endpoints.test.ts` (robots/sitemap), `layouts/BaseLayout.test.ts` (SEO, JSON-LD, `lang`, scripts; `vi.stubEnv('PROD', true)` switches on the Umami script) and `home/HomePage.test.ts` (section order and anchors, hreflang, language switch) render with the Container API; `scripts/check-links.test.ts` covers the link checker:
 
 ```ts
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
