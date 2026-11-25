@@ -8,7 +8,7 @@ import { getImage } from 'astro:assets'
 import '@/styles/global.css'
 import { SITE_URL, SITE_NAME } from '@/lib/site'
 import { socialLinks } from '@/data/socialLinks'
-import defaultOgImage from '@/assets/img/home_page.png'
+import defaultOgImage from '@/assets/img/og-image.png'
 
 interface Props {
   title?: string
@@ -43,10 +43,11 @@ const {
 const pathname = Astro.url.pathname.replace(/(.)\/$/, '$1')
 const canonicalUrl = new URL(pathname, `${SITE_URL}/`).href
 
-// PNG/JPEG only: not every scraper handles WebP. Width 1200 is the usual OG size.
+// PNG/JPEG only: not every scraper handles WebP. JPEG keeps it well under WhatsApp's ~300 KB
+// preview limit. Width 1200 is the usual OG size.
 let image = { url: ogImage, width: ogImageWidth, height: ogImageHeight }
 if (!ogImage) {
-  const fallback = await getImage({ src: defaultOgImage, width: 1200, format: 'png' })
+  const fallback = await getImage({ src: defaultOgImage, width: 1200, format: 'jpg', quality: 85 })
   image = {
     url: new URL(fallback.src, `${SITE_URL}/`).href,
     width: fallback.attributes.width,

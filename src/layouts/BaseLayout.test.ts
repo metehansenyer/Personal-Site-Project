@@ -18,7 +18,8 @@ describe('BaseLayout', () => {
   it('emits canonical, og:image and twitter:card, and is indexable by default', async () => {
     const html = await render()
     expect(html).toMatch(/<link rel="canonical" href="https?:\/\/[^"]+\/en">/)
-    expect(html).toMatch(/<meta property="og:image" content="https?:\/\/[^"]+\.png/)
+    expect(html).toMatch(/<meta property="og:image" content="https?:\/\/[^"]+"/)
+    expect(html).toContain('<meta property="og:image:width" content="1200">')
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
     expect(html).not.toContain('name="robots"')
   })
