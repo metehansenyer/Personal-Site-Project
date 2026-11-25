@@ -3,7 +3,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import BaseLayout from './BaseLayout.astro'
 import { socialLinks } from '@/data/socialLinks'
 
-async function render(props: Record<string, unknown> = {}, route = '/about/') {
+async function render(props: Record<string, unknown> = {}, route = '/en/') {
   const container = await AstroContainer.create()
   return container.renderToString(BaseLayout, {
     props,
@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllEnvs())
 describe('BaseLayout', () => {
   it('emits canonical, og:image and twitter:card, and is indexable by default', async () => {
     const html = await render()
-    expect(html).toMatch(/<link rel="canonical" href="https?:\/\/[^"]+\/about">/)
+    expect(html).toMatch(/<link rel="canonical" href="https?:\/\/[^"]+\/en">/)
     expect(html).toMatch(/<meta property="og:image" content="https?:\/\/[^"]+\.png/)
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
     expect(html).not.toContain('name="robots"')
@@ -38,6 +38,14 @@ describe('BaseLayout', () => {
     const data = JSON.parse(json!)
     expect(data['@type']).toBe('Person')
     expect(data.sameAs).toEqual(socialLinks.map((l) => l.url))
+    expect(data.jobTitle).toBe('Yazılım Mühendisliği Öğrencisi')
+  })
+
+  it('follows the lang prop for <html lang>, og:locale and the JSON-LD job title', async () => {
+    const html = await render({ lang: 'en', jsonLd: true })
+    expect(html).toContain('<html lang="en">')
+    expect(html).toContain('<meta property="og:locale" content="en_GB">')
+    expect(html).toContain('"jobTitle":"Software Engineering Student"')
   })
 
   it('loads no third-party script other than Umami (production)', async () => {

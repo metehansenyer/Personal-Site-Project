@@ -1,0 +1,315 @@
+---
+/** Contact closing: the e-mail address set as large as the column allows, then the footer. */
+import { homeCopy } from '@/data/home'
+import { socialLinks } from '@/data/socialLinks'
+import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site'
+import { localePath, type Locale } from '@/lib/i18n'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const copy = homeCopy[locale]
+const [user, domain] = CONTACT_EMAIL.split('@')
+---
+
+<section class="section" id="contact" aria-labelledby="contact-title">
+  <h2 class="section-head" id="contact-title" data-reveal>
+    <span class="index">04</span>
+    {copy.contact.title}
+  </h2>
+
+  <div class="closing">
+    <p class="lead" data-reveal>{copy.contact.lead}</p>
+    <a
+      class="email"
+      href={`mailto:${CONTACT_EMAIL}`}
+      data-email={CONTACT_EMAIL}
+      data-reveal
+      style="--reveal-index: 1"
+    >
+      <span>{user}</span><span class="at">@</span><span>{domain}</span>
+    </a>
+    <div class="actions" data-reveal style="--reveal-index: 2">
+      <button
+        type="button"
+        class="copy"
+        data-copy={CONTACT_EMAIL}
+        data-copied={copy.contact.copied}
+        hidden
+      >
+        <span data-copy-label>{copy.contact.copy}</span>
+      </button>
+      <ul class="social">
+        {
+          socialLinks.map((link) => (
+            <li>
+              <a href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© {new Date().getFullYear()} {SITE_NAME}</p>
+    <p class="footer-links">
+      <a
+        href={localePath[copy.footer.switchLang]}
+        hreflang={copy.footer.switchLang}
+        lang={copy.footer.switchLang}
+      >
+        {copy.footer.switchLabel}
+      </a>
+      <a href="#top">{copy.footer.top} <span aria-hidden="true">↑</span></a>
+    </p>
+  </footer>
+</section>
+
+<script>
+  // Copying needs the clipboard API; the mailto link works everywhere without it.
+  // Two ways to copy: the button, and on touch screens a long press on the address itself
+  // (a tap still opens the mail app).
+  const HOLD_MS = 500
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]')
+  const label = button?.querySelector<HTMLElement>('[data-copy-label]')
+  const idle = label?.textContent ?? ''
+  const email = document.querySelector<HTMLAnchorElement>('[data-email]')
+  let reset: number | undefined
+
+  const showCopied = (): void => {
+    if (button && label) {
+      label.textContent = button.dataset.copied ?? idle
+      button.classList.add('is-done')
+    }
+    email?.classList.add('is-copied')
+    window.clearTimeout(reset)
+    reset = window.setTimeout(() => {
+      if (label) label.textContent = idle
+      button?.classList.remove('is-done')
+      email?.classList.remove('is-copied')
+    }, 1800)
+  }
+
+  /** Resolves to whether the text reached the clipboard. */
+  const copyText = (text: string): Promise<boolean> =>
+    navigator.clipboard.writeText(text).then(
+      () => {
+        showCopied()
+        return true
+      },
+      () => false,
+    )
+
+  if (navigator.clipboard && button) {
+    button.hidden = false
+    button.addEventListener('click', () => void copyText(button.dataset.copy ?? ''))
+  }
+
+  if (navigator.clipboard && email) {
+    const address = email.dataset.email ?? ''
+    let timer = 0
+    let held = false
+    let copied = false
+    let touching = false
+    const start = { x: 0, y: 0 }
+    const cancel = (): void => {
+      window.clearTimeout(timer)
+      touching = false
+    }
+    email.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch') return
+      touching = true
+      held = false
+      copied = false
+      start.x = event.clientX
+      start.y = event.clientY
+      timer = window.setTimeout(() => {
+        held = true
+        navigator.vibrate?.(15)
+        void copyText(address).then((ok) => (copied = ok))
+      }, HOLD_MS)
+    })
+    // Moving the finger means scrolling, not holding.
+    email.addEventListener('pointermove', (event) => {
+      if (touching && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) cancel()
+    })
+    email.addEventListener('pointercancel', cancel)
+    email.addEventListener('pointerup', () => {
+      // Some browsers (Safari) only allow clipboard writes inside the gesture itself.
+      if (held && !copied) void copyText(address)
+      cancel()
+    })
+    // A long press must copy, not open the browser's link menu or the mail app.
+    email.addEventListener('contextmenu', (event) => {
+      if (touching || held) event.preventDefault()
+    })
+    email.addEventListener('click', (event) => {
+      if (!held) return
+      event.preventDefault()
+      held = false
+    })
+  }
+</script>
+
+<style>
+  .section {
+    display: flex;
+    flex-direction: column;
+    max-width: 72rem;
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 6rem 1.25rem 0;
+    container-type: inline-size;
+  }
+
+  /* Starts right under the heading; the free space of the tall section goes above the footer. */
+  .closing {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 3rem 0 5rem;
+  }
+
+  .lead {
+    max-width: 30ch;
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  /* Sized against the section's width so the address always fits on one line. */
+  .email {
+    position: relative;
+    align-self: flex-start;
+    margin-top: 1.5rem;
+    font-family: var(--display);
+    font-size: 9.4cqi;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: var(--ink);
+    transition: color 0.35s ease;
+    /* Long press copies the address: no iOS link preview, no text selection. */
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    .email {
+      user-select: none;
+    }
+  }
+
+  .email .at {
+    color: var(--muted);
+    transition: color 0.35s ease;
+  }
+
+  .email::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -0.08em;
+    left: 0;
+    height: max(2px, 0.04em);
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .email:hover,
+  .email:focus-visible,
+  .email.is-copied {
+    color: var(--accent);
+  }
+
+  .email:hover .at,
+  .email:focus-visible .at,
+  .email.is-copied .at {
+    color: var(--accent);
+  }
+
+  .email:hover::after,
+  .email:focus-visible::after,
+  .email.is-copied::after {
+    transform: scaleX(1);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .copy {
+    padding: 0.55em 1.1em;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .copy:hover,
+  .copy.is-done {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .social a,
+  .footer a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.3em;
+    transition: color 0.2s ease;
+  }
+
+  .social a:hover,
+  .footer a:hover {
+    color: var(--accent);
+    text-decoration-color: currentcolor;
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 1.5rem 0 2rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .section {
+      padding-inline: 1.5rem;
+    }
+  }
+</style>
