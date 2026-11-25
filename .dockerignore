@@ -6,7 +6,6 @@
 dist
 node_modules
 coverage
-docs
 Dockerfile
 .dockerignore
 .env*
