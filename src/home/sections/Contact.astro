@@ -74,9 +74,7 @@ const [user, domain] = CONTACT_EMAIL.split('@')
       >
         {copy.footer.switchLabel}
       </a>
-      <a href="#top" data-umami-event={EVENTS.backToTop}
-        >{copy.footer.top} <span aria-hidden="true">↑</span></a
-      >
+      <a href="#top" data-back-to-top>{copy.footer.top} <span aria-hidden="true">↑</span></a>
     </p>
   </footer>
 </section>
@@ -173,6 +171,23 @@ const [user, domain] = CONTACT_EMAIL.split('@')
   email?.addEventListener('click', (event) => {
     if (!event.defaultPrevented) track(EVENTS.emailClick)
   })
+
+  // Back to top without touching the URL: following "#top" would fire popstate, which Umami
+  // counts as an extra "/#top" page view. Without JS the plain "#top" link still works.
+  document
+    .querySelector<HTMLAnchorElement>('[data-back-to-top]')
+    ?.addEventListener('click', (event) => {
+      event.preventDefault()
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+      // Keyboard users land at the top of the page too.
+      const top = document.getElementById('top')
+      if (top) {
+        top.setAttribute('tabindex', '-1')
+        top.focus({ preventScroll: true })
+      }
+      track(EVENTS.backToTop)
+    })
 </script>
 
 <style>
