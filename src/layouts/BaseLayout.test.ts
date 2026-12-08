@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import BaseLayout from './BaseLayout.astro'
 import { socialLinks } from '@/data/socialLinks'
+import { SITE_URL } from '@/lib/site'
 
 async function render(props: Record<string, unknown> = {}, route = '/en/') {
   const container = await AstroContainer.create()
@@ -57,6 +58,19 @@ describe('BaseLayout', () => {
       .filter((src) => /^(https?:)?\/\//.test(src))
       .map((src) => new URL(src, 'https://x').host)
     expect(hosts).toEqual(['umami.metehansenyer.dev'])
+  })
+
+  it('configures the Umami tracker: own host only, release tag, Web Vitals', async () => {
+    vi.stubEnv('PROD', true)
+    const html = await render()
+    const tag = html.match(/<script[^>]*umami\.metehansenyer\.dev[^>]*>/)?.[0] ?? ''
+    expect(tag).toContain(`data-domains="${new URL(SITE_URL).hostname}"`)
+    expect(tag).toMatch(/data-tag="v\d+\.\d+\.\d+"/)
+    expect(tag).toContain('data-performance="true"')
+    expect(tag).toContain('data-errors="true"')
+    expect(tag).toMatch(/data-release="who\.metehansenyer\.dev@\d+\.\d+\.\d+"/)
+    expect(tag).toContain('data-analytics')
+    expect(tag).toMatch(/\sasync[\s>]/)
   })
 
   it('loads no external script at all outside production', async () => {

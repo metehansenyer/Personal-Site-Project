@@ -4,6 +4,7 @@ import { homeCopy } from '@/data/home'
 import { socialLinks } from '@/data/socialLinks'
 import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site'
 import { localePath, type Locale } from '@/lib/i18n'
+import { EVENTS } from '@/lib/analytics'
 
 interface Props {
   locale: Locale
@@ -45,7 +46,13 @@ const [user, domain] = CONTACT_EMAIL.split('@')
         {
           socialLinks.map((link) => (
             <li>
-              <a href={link.url} target="_blank" rel="noopener noreferrer">
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-umami-event={EVENTS.socialClick}
+                data-umami-event-network={link.name.toLowerCase()}
+              >
                 {link.name}
               </a>
             </li>
@@ -62,15 +69,21 @@ const [user, domain] = CONTACT_EMAIL.split('@')
         href={localePath[copy.footer.switchLang]}
         hreflang={copy.footer.switchLang}
         lang={copy.footer.switchLang}
+        data-umami-event={EVENTS.languageSwitch}
+        data-umami-event-to={copy.footer.switchLang}
       >
         {copy.footer.switchLabel}
       </a>
-      <a href="#top">{copy.footer.top} <span aria-hidden="true">↑</span></a>
+      <a href="#top" data-umami-event={EVENTS.backToTop}
+        >{copy.footer.top} <span aria-hidden="true">↑</span></a
+      >
     </p>
   </footer>
 </section>
 
 <script>
+  import { EVENTS, track } from '@/lib/analytics'
+
   // Copying needs the clipboard API; the mailto link works everywhere without it.
   // Two ways to copy: the button, and on touch screens a long press on the address itself
   // (a tap still opens the mail app).
@@ -96,10 +109,11 @@ const [user, domain] = CONTACT_EMAIL.split('@')
   }
 
   /** Resolves to whether the text reached the clipboard. */
-  const copyText = (text: string): Promise<boolean> =>
+  const copyText = (text: string, method: 'button' | 'long-press'): Promise<boolean> =>
     navigator.clipboard.writeText(text).then(
       () => {
         showCopied()
+        track(EVENTS.emailCopy, { method })
         return true
       },
       () => false,
@@ -107,7 +121,7 @@ const [user, domain] = CONTACT_EMAIL.split('@')
 
   if (navigator.clipboard && button) {
     button.hidden = false
-    button.addEventListener('click', () => void copyText(button.dataset.copy ?? ''))
+    button.addEventListener('click', () => void copyText(button.dataset.copy ?? '', 'button'))
   }
 
   if (navigator.clipboard && email) {
@@ -131,7 +145,7 @@ const [user, domain] = CONTACT_EMAIL.split('@')
       timer = window.setTimeout(() => {
         held = true
         navigator.vibrate?.(15)
-        void copyText(address).then((ok) => (copied = ok))
+        void copyText(address, 'long-press').then((ok) => (copied = ok))
       }, HOLD_MS)
     })
     // Moving the finger means scrolling, not holding.
@@ -141,7 +155,7 @@ const [user, domain] = CONTACT_EMAIL.split('@')
     email.addEventListener('pointercancel', cancel)
     email.addEventListener('pointerup', () => {
       // Some browsers (Safari) only allow clipboard writes inside the gesture itself.
-      if (held && !copied) void copyText(address)
+      if (held && !copied) void copyText(address, 'long-press')
       cancel()
     })
     // A long press must copy, not open the browser's link menu or the mail app.
@@ -154,6 +168,11 @@ const [user, domain] = CONTACT_EMAIL.split('@')
       held = false
     })
   }
+
+  // Opening the mail app; a long press that copied cancelled the click before this runs.
+  email?.addEventListener('click', (event) => {
+    if (!event.defaultPrevented) track(EVENTS.emailClick)
+  })
 </script>
 
 <style>

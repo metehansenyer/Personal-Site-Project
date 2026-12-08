@@ -6,6 +6,7 @@
 import { selectedWorks } from '@/data/home'
 import { homeCopy } from '@/data/home'
 import type { Locale } from '@/lib/i18n'
+import { EVENTS } from '@/lib/analytics'
 
 interface Props {
   locale: Locale
@@ -32,7 +33,14 @@ const host = (url: string) => new URL(url).host
           </span>
           <div class="main">
             <h3>
-              <a href={work.url} target="_blank" rel="noopener noreferrer">
+              <a
+                href={work.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-umami-event={EVENTS.workOpen}
+                data-umami-event-work={host(work.url)}
+                data-umami-event-position={index + 1}
+              >
                 {work.title[locale]}
                 <span class="sr-only"> ({copy.visit})</span>
               </a>

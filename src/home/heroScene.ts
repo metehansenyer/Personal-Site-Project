@@ -13,6 +13,10 @@
  *  - Scroll, crystals shattered: the camera rushes through the stars instead.
  *
  * The page works without this module: it only enhances the static markup.
+ *
+ * For analytics the scene only announces what happened, as DOM events on the root element
+ * (`HomePage.astro` turns them into Umami events): `hero:shatter` / `hero:gather` with
+ * `detail.method` (`hold` | `keyboard`), and `hero:complete` once the scroll reaches the quote.
  */
 
 /** Wordmark lines when the heading carries no `data-hero-lines` (one line per `|`). */
@@ -1001,12 +1005,19 @@ export async function bootHero(root: HTMLElement): Promise<void> {
   let warp = Number.NaN
   /** Streak length, from how fast the stars are moving. */
   let trail = 0
+  /** Whether `hero:complete` has been announced. */
+  let completed = false
 
   const toggle = (fromPointer: boolean): void => {
     origin.x = fromPointer ? press.x : 0
     origin.y = fromPointer ? press.y : 0
     shattered = shattered ? 0 : 1
     root.classList.toggle('is-shattered', shattered === 1)
+    root.dispatchEvent(
+      new CustomEvent(shattered ? 'hero:shatter' : 'hero:gather', {
+        detail: { method: fromPointer ? 'hold' : 'keyboard' },
+      }),
+    )
     holdButton?.setAttribute('aria-pressed', String(shattered === 1))
     if (holdLabel) {
       holdLabel.textContent =
@@ -1350,7 +1361,12 @@ export async function bootHero(root: HTMLElement): Promise<void> {
     root.style.setProperty('--hero-scroll', scroll.toFixed(4))
     root.style.setProperty('--hero-hold', charge.toFixed(4))
     root.style.setProperty('--hero-shatter', shatter.toFixed(4))
-    root.style.setProperty('--hero-enter', smooth(0.72, 0.96, scroll).toFixed(4))
+    const enter = smooth(0.72, 0.96, scroll)
+    root.style.setProperty('--hero-enter', enter.toFixed(4))
+    if (!completed && enter > 0.99) {
+      completed = true
+      root.dispatchEvent(new CustomEvent('hero:complete'))
+    }
     raf = requestAnimationFrame(frame)
   }
 

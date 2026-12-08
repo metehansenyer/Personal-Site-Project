@@ -13,6 +13,13 @@ import { documentTitle } from '@/lib/site'
   </main>
 </BaseLayout>
 
+<script>
+  import { EVENTS, track } from '@/lib/analytics'
+
+  // Which missing URLs people actually hit (often broken links on other sites).
+  track(EVENTS.notFound, { path: location.pathname })
+</script>
+
 <style>
   .not-found {
     display: grid;

@@ -110,24 +110,57 @@ const fonts = /[^\u0000-\u00ff]/.test(copy.hero.wordmark.join(''))
 </BaseLayout>
 
 <script>
+  import { EVENTS, captureError, identify, track } from '@/lib/analytics'
+
   const root = document.querySelector<HTMLElement>('[data-hero]')
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  /** Session data for segmenting reports; `webgl` is known once the scene settled. */
+  const describeSession = (webgl: 'on' | 'off' | 'skipped'): void =>
+    identify({
+      lang: document.documentElement.lang,
+      webgl,
+      reducedMotion,
+      pointer: matchMedia('(pointer: coarse)').matches ? 'coarse' : 'fine',
+    })
+
   if (root && !reducedMotion) {
     // Start right away (module scripts run once the document is parsed); the scene itself waits
     // for the wordmark font. Falling back drops `is-pending`, restoring the plain hero layout.
-    const fallBack = (): void => root.classList.remove('is-pending')
+    const fallBack = (reason: 'no-webgl' | 'error'): void => {
+      root.classList.remove('is-pending')
+      track(EVENTS.heroFallback, { reason })
+      describeSession('off')
+    }
+    root.addEventListener('hero:shatter', (event) =>
+      track(EVENTS.heroShatter, {
+        method: (event as CustomEvent<{ method: string }>).detail.method,
+      }),
+    )
+    root.addEventListener('hero:gather', (event) =>
+      track(EVENTS.heroGather, {
+        method: (event as CustomEvent<{ method: string }>).detail.method,
+      }),
+    )
+    root.addEventListener('hero:complete', () => track(EVENTS.heroComplete))
     import('@/home/heroScene')
       .then((scene) => scene.bootHero(root))
       .then(() => {
-        if (root.classList.contains('is-live')) root.classList.remove('is-pending')
-        else fallBack()
+        if (root.classList.contains('is-live')) {
+          root.classList.remove('is-pending')
+          describeSession('on')
+        } else {
+          fallBack('no-webgl')
+        }
       })
       .catch((error: unknown) => {
-        fallBack()
+        fallBack('error')
+        captureError(error, { feature: 'hero-scene' })
         console.warn('[hero] scene disabled:', error)
       })
   } else {
     root?.classList.remove('is-pending')
+    describeSession('skipped')
   }
 
   // Sections below the hero rise in as they enter the view. Without the observer (or with
@@ -146,6 +179,24 @@ const fonts = /[^\u0000-\u00ff]/.test(copy.hero.wordmark.join(''))
     )
     targets.forEach((target) => observer.observe(target))
     root.classList.add('can-reveal')
+  }
+
+  // Scroll depth: each section counts once per page load, when its heading reaches the middle
+  // of the view (a quick fling past it does not count as reading it).
+  if (root && 'IntersectionObserver' in window) {
+    const sections = root.querySelectorAll<HTMLElement>('section[id] > .section-head')
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          const section = (entry.target.parentElement as HTMLElement).id
+          track(EVENTS.sectionView, { section })
+          seen.unobserve(entry.target)
+        }
+      },
+      { rootMargin: '0px 0px -50% 0px' },
+    )
+    sections.forEach((head) => seen.observe(head))
   }
 </script>
 

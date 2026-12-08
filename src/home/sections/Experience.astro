@@ -6,6 +6,7 @@
 import { experience } from '@/data/experience'
 import { homeCopy } from '@/data/home'
 import { formatPeriod, type Locale } from '@/lib/i18n'
+import { EVENTS } from '@/lib/analytics'
 
 interface Props {
   locale: Locale
@@ -40,7 +41,13 @@ const more = experience.filter((entry) => !entry.summary)
             {entry.links && (
               <p class="links">
                 {entry.links.map((link) => (
-                  <a href={link.url} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-umami-event={EVENTS.experienceLink}
+                    data-umami-event-site={link.label}
+                  >
                     {link.label}
                     <span aria-hidden="true">↗</span>
                   </a>

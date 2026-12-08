@@ -55,13 +55,25 @@ Document shell only: `<head>` SEO (title, description, canonical, Open Graph, Tw
 
 Copy rules from the owner: never use en/em dashes (– —) in any text, only a plain hyphen (-); write "frontend" / "backend" (also in Turkish, e.g. "frontend'inde"), never "ön yüz" / "arka yüz"; Ritmus is described only as front-end work with React and TypeScript.
 
+### Analytics (Umami)
+
+Self-hosted Umami at `umami.metehansenyer.dev`, production builds only (tag in `BaseLayout.astro`): `data-domains` is the host of `SITE_URL` (local and Docker builds are not counted), `data-tag` is `v<package.json version>` (compare releases), `data-performance` collects Web Vitals, `data-errors` sends uncaught errors and unhandled rejections to Umami error tracking (Umami 3.5+) with `data-release` = `who.metehansenyer.dev@<version>`, `async` (see Layout). Not used on purpose: `data-distinct-id` (no logins), `data-salt` / `data-salt-rotation` (would reset sessions and break retention). The server runs Umami 3.5.1; Cloudflare caches `script.js` for a day, so after a server upgrade purge it there, and keep the code working with an older tracker (`captureException` is optional). Hash and query are kept on purpose: `/#about` shows traffic from old URLs, and UTM parameters need the query.
+
+- `src/lib/analytics.ts` is the one list of event names (`EVENTS`) and the `track` / `identify` wrappers: they queue until the async tracker has loaded, drop calls when it is blocked or switched off, and only `console.debug` in development. Event data holds fixed values only, never personal data.
+- Clicks use attributes: `data-umami-event={EVENTS.x}` plus `data-umami-event-<key>` (work rows, experience links, social links, language switch, back to top). Script-driven events call `track`: e-mail click and copy (`Contact.astro`), section views, hero events, hero fallback and session data (`HomePage.astro`), 404 path (`404.astro`).
+- The hero scene only announces DOM events on its root (`hero:shatter`, `hero:gather` with `detail.method`, `hero:complete`); `HomePage.astro` turns them into Umami events.
+- `captureError(error, tags)` reports errors the site catches itself (the hero scene failing to start does). Tags are short fixed values; Umami drops credential-like keys.
+- Session data via `identify` (no Distinct ID): `lang`, `webgl` (`on` | `off` | `skipped`), `reducedMotion`, `pointer`.
+- When adding an interaction, add its event to `EVENTS` and use it; `HomePage.test.ts` fails on an event name that is not in the list.
+- To keep your own visits out: run `localStorage.setItem('umami.disabled', 1)` once in each of your browsers on the live site.
+
 ### Styling
 
 Tailwind CSS v4 through `@tailwindcss/vite` (no `tailwind.config.*`), used for its preflight reset; the pages are styled with scoped `<style>` blocks, not utility classes. `src/styles/global.css` holds `@import 'tailwindcss'`, the self-hosted fonts (`@fontsource-variable/inter`, `@fontsource-variable/bricolage-grotesque`) and the tokens `--bg`, `--ink`, `--muted`, `--accent` (#8fd3ff, ice blue), `--line`, `--font-inter`, `--display`, plus a reduced-motion rule. Prettier uses `prettier-plugin-tailwindcss`, which only works with `prettier-plugin-astro` **0.14.x** (pinned `~0.14.1`; Dependabot ignores `>= 1.0.0`). Do not bump it until the Tailwind plugin supports 1.x.
 
 ### Tests
 
-Vitest (`vitest.config.mts` uses Astro's `getViteConfig`, so `.astro` files and the `@/` alias work). `lib/i18n.test.ts` (date formatting), `lib/endpoints.test.ts` (robots/sitemap), `layouts/BaseLayout.test.ts` (SEO, JSON-LD, `lang`, scripts; `vi.stubEnv('PROD', true)` switches on the Umami script) and `home/HomePage.test.ts` (section order and anchors, hreflang, language switch) render with the Container API; `scripts/check-links.test.ts` covers the link checker:
+Vitest (`vitest.config.mts` uses Astro's `getViteConfig`, so `.astro` files and the `@/` alias work). `lib/i18n.test.ts` (date formatting), `lib/endpoints.test.ts` (robots/sitemap), `layouts/BaseLayout.test.ts` (SEO, JSON-LD, `lang`, scripts; `vi.stubEnv('PROD', true)` switches on the Umami script) and `home/HomePage.test.ts` (section order and anchors, hreflang, language switch, known event names) render with the Container API; `lib/analytics.test.ts` covers the tracker queue; `scripts/check-links.test.ts` covers the link checker:
 
 ```ts
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'

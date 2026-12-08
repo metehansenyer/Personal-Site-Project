@@ -7,6 +7,7 @@
 import { getImage } from 'astro:assets'
 import '@/styles/global.css'
 import { SITE_URL, SITE_NAME } from '@/lib/site'
+import { version } from '../../package.json'
 import { socialLinks } from '@/data/socialLinks'
 import defaultOgImage from '@/assets/img/og-image.png'
 
@@ -54,6 +55,13 @@ if (!ogImage) {
     height: fallback.attributes.height,
   }
 }
+
+// Analytics: only the real site's host is counted (local and Docker builds of production are
+// not), and every event carries the release as its tag so releases can be compared.
+const analyticsHost = new URL(SITE_URL).hostname
+const analyticsTag = `v${version}`
+// Umami error tracking groups issues by release.
+const analyticsRelease = `who.metehansenyer.dev@${version}`
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -105,13 +113,23 @@ const jsonLd = JSON.stringify({
     {
       /* async, not defer: deferred scripts run in order, so a slow analytics host would hold
         back the page's own module scripts (the hero scene). The tracker waits for the document
-        itself. */
+        itself. data-performance collects Web Vitals, data-errors reports uncaught errors (Umami
+        3.5+); onload/onerror let src/lib/analytics.ts
+        know the script settled (see TRACKER_SELECTOR there). */
       import.meta.env.PROD && (
         <script
           is:inline
           async
           src="https://umami.metehansenyer.dev/script.js"
           data-website-id="41d22223-daff-461c-bec6-d56ddd7208f6"
+          data-domains={analyticsHost}
+          data-tag={analyticsTag}
+          data-performance="true"
+          data-errors="true"
+          data-release={analyticsRelease}
+          data-analytics
+          onload="this.dataset.state = 'loaded'"
+          onerror="this.dataset.state = 'failed'"
         />
       )
     }
