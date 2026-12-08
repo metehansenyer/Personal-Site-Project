@@ -53,7 +53,7 @@ Document shell only: `<head>` SEO (title, description, canonical, Open Graph, Tw
 - `lib/i18n.ts`: `locales`, `Locale`, `Localized<T>`, `localePath` (`tr: '/'`, `en: '/en'`), `formatMonth` / `formatPeriod` ("Oca 2026 - Şimdi", "Jan 2026 - Now", via `Intl`).
 - `lib/site.ts`: `SITE_URL` / `SITE_NAME` / `CONTACT_EMAIL` / `documentTitle` (`SITE_URL` is `import.meta.env.SITE`, i.e. `astro.config.ts` `site`, overridable with the `SITE_URL` env var at build time, default `https://who.metehansenyer.dev`; it throws if `site` is unset).
 
-Copy rules from the owner: never use en/em dashes (– —) in any text, only a plain hyphen (-); Ritmus is described only as front-end work with React and TypeScript.
+Copy rules from the owner: never use en/em dashes (– —) in any text, only a plain hyphen (-); write "frontend" / "backend" (also in Turkish, e.g. "frontend'inde"), never "ön yüz" / "arka yüz"; Ritmus is described only as front-end work with React and TypeScript.
 
 ### Styling
 

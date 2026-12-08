@@ -41,8 +41,8 @@ export const experience: ExperienceEntry[] = [
     },
     role: { tr: 'Yazılım Ekibi (Gönüllü)', en: 'Software Team (Volunteer)' },
     summary: {
-      tr: "Önce QR Seminer Yoklama sisteminin yalnızca ön yüzünde, ardından elden yürütülen başvuruları dijitale taşıyan Evrak Yönetim Sistemi'nin ön ve arka yüzünde çalıştım. İkisi de enstitüde kullanılıyor.",
-      en: 'Worked on the front end of the QR Seminar Attendance system, then on both front and back end of the Document Management System, replacing hand-carried paperwork. Both are used at the institute.',
+      tr: "Önce QR Seminer Yoklama sisteminin yalnızca frontend'inde, ardından elden yürütülen başvuruları dijitale taşıyan Evrak Yönetim Sistemi'nin frontend ve backend'inde çalıştım. İkisi de enstitüde kullanılıyor.",
+      en: 'Worked on the frontend of the QR Seminar Attendance system, then on both the frontend and backend of the Document Management System, replacing hand-carried paperwork. Both are used at the institute.',
     },
     technologies: ['React', 'TypeScript', 'Vite', 'Express', 'MongoDB', 'MinIO', 'Docker'],
     links: [
@@ -56,8 +56,8 @@ export const experience: ExperienceEntry[] = [
     organisation: { tr: 'Ritmus', en: 'Ritmus' },
     role: { tr: 'Yazılım Mühendisliği Stajyeri', en: 'Software Engineering Intern' },
     summary: {
-      tr: 'Şirket içinde kullanılan web tabanlı bir yazılımın ön yüzünde React ve TypeScript ile çalıştım.',
-      en: 'Worked on the front end of an internal web application using React and TypeScript.',
+      tr: "Şirket içinde kullanılan web tabanlı bir yazılımın frontend'inde React ve TypeScript ile çalıştım.",
+      en: 'Worked on the frontend of an internal web application using React and TypeScript.',
     },
     technologies: ['React', 'TypeScript'],
   },
@@ -67,8 +67,8 @@ export const experience: ExperienceEntry[] = [
     organisation: { tr: 'KOU Yazılım Kulübü', en: 'KOU Software Club' },
     role: { tr: 'Web Geliştirme Ekibi Lideri', en: 'Web Development Team Lead' },
     summary: {
-      tr: 'Kulübün web sitesini ön ve arka yüzüyle geliştirdim.',
-      en: "Built both the front end and back end of the club's website.",
+      tr: "Kulübün web sitesini frontend ve backend'iyle geliştirdim.",
+      en: "Built both the frontend and backend of the club's website.",
     },
     technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Express', 'MongoDB'],
     links: [{ label: 'kouseng.com', url: 'https://kouseng.com' }],

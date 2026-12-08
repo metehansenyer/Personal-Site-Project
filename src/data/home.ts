@@ -18,7 +18,7 @@ export const selectedWorks: SelectedWork[] = [
   {
     title: { tr: 'Evrak Yönetim Sistemi', en: 'Document Management System' },
     client: { tr: 'KOÜ Fen Bilimleri Enstitüsü', en: 'KOU Graduate School of Sciences' },
-    role: { tr: 'Ön ve arka yüz', en: 'Front and back end' },
+    role: { tr: 'Frontend ve backend', en: 'Frontend and backend' },
     description: {
       tr: 'Elden dolaştırılan enstitü başvurularını dijitale taşıyan sistem. Lisansüstü öğrenciler form doldurup ek yüklüyor, belge DOCX olarak üretilip dijital onaylarla kurul kararına bağlanıyor.',
       en: 'Digitizes institute applications once carried by hand. Graduate students submit forms and attachments, the system generates a DOCX file, and approvals run online through to a board decision.',
@@ -29,7 +29,7 @@ export const selectedWorks: SelectedWork[] = [
   {
     title: { tr: 'QR Seminer Yoklama', en: 'QR Seminar Attendance' },
     client: { tr: 'KOÜ Fen Bilimleri Enstitüsü', en: 'KOU Graduate School of Sciences' },
-    role: { tr: 'Ön yüz', en: 'Front end' },
+    role: { tr: 'Frontend', en: 'Frontend' },
     description: {
       tr: 'Enstitüdeki lisansüstü seminerlerde kullanılan, katılımı QR kodla kaydeden sistem.',
       en: 'Used at the institute to record graduate seminar attendance by QR code.',
@@ -108,7 +108,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
   tr: {
     lang: 'tr',
     description:
-      'Metehan Şenyer. Kocaeli Üniversitesi Yazılım Mühendisliği Bölümü öğrencisiyim. Web üzerinde ön yüz ve arka yüz geliştiriyorum. Seçili işlerim burada.',
+      'Metehan Şenyer. Kocaeli Üniversitesi Yazılım Mühendisliği Bölümü öğrencisiyim. Web üzerinde frontend ve backend geliştiriyorum. Seçili işlerim burada.',
     hero: {
       wordmark: ['BUYRUN', 'BENİM'],
       wordmarkWidth: 3.545,
@@ -123,8 +123,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       title: 'Hakkımda',
       role: 'Yazılım Mühendisliği Öğrencisi',
       body: [
-        "2023'ten beri Kocaeli Üniversitesi Yazılım Mühendisliği Bölümünde okuyorum, Ekim 2026'dan bu yana da bütünleşik yüksek lisans programındayım. Ağırlıklı olarak web üzerinde çalışıyor, hem ön yüz hem arka yüz geliştiriyorum.",
-        'Kenarda duracak denemeler yerine insanların gerçekten açıp kullandığı işler çıkarmayı seviyorum. Sade kalmak, gereksiz karmaşıklık eklememek ve başladığım işi yarım bırakmamak benim için işin yarısı.',
+        "2023'ten beri Kocaeli Üniversitesi Yazılım Mühendisliği Bölümünde okuyorum, Ekim 2026'dan bu yana da bütünleşik yüksek lisans programındayım. Ağırlıklı olarak web üzerinde çalışıyor, hem frontend hem backend geliştiriyorum.",
+        'Kenarda duracak denemeler yerine insanların gerçekten açıp kullandığı işler çıkarmayı seviyorum. Sade kalmak, gereksiz karmaşıklık eklememek ve başladığım işi yarım bırakmamak benim için önemli prensipler.',
       ],
       focus: [
         { title: 'UI/UX Tasarımı', scope: 'Arayüz, kullanıcı deneyimi ve tasarım sistemleri' },
@@ -152,7 +152,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
   en: {
     lang: 'en',
     description:
-      'Metehan Şenyer. I study Software Engineering at Kocaeli University and build web software, front and back end. Experience and selected work.',
+      'Metehan Şenyer. I study Software Engineering at Kocaeli University and build web software, frontend and backend. Experience and selected work.',
     hero: {
       wordmark: ['HERE', 'I AM'],
       wordmarkWidth: 2.192,
@@ -167,8 +167,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       title: 'About',
       role: 'Software Engineering Student',
       body: [
-        "I've been studying Software Engineering at Kocaeli University since 2023, and joined the integrated master's program in October 2026. Most of my time goes into the web, across both front end and back end.",
-        "I'd rather build things people actually open and use than demos that sit on a shelf. To me, half the job is keeping things simple, skipping needless complexity, and finishing what I start.",
+        "I've been studying Software Engineering at Kocaeli University since 2023, and joined the integrated master's program in October 2026. Most of my time goes into the web, across both frontend and backend.",
+        "I'd rather build things people actually open and use than demos that sit on a shelf. Keeping things simple, skipping needless complexity, and finishing what I start are principles that matter to me.",
       ],
       focus: [
         { title: 'UI/UX Design', scope: 'Interfaces, user experience and design systems' },
