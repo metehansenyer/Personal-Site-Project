@@ -3,5 +3,7 @@ allowBuilds:
   sharp: true
 overrides:
   '@emnapi/runtime': 1.11.3
-  minimatch@>=7.0.0 <11.0.1: '>=11.0.1'
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
+  terser@>=5.0.0 <5.51.3: ^5.51.3
   source-map-js: '>=1.2.2'
